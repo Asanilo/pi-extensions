@@ -4,7 +4,8 @@ import { join, resolve, dirname } from "node:path";
 import { mkdtempSync, rmSync } from "node:fs";
 import { upstream } from "./sources.mjs";
 import { prepare, verify, checkHost } from "./profile.mjs";
-import { activate, locked, plan, rollback } from "./install.mjs";
+import { stageManager } from "./panel.mjs";
+import { activate, locked, plan, rollback, manager, digest } from "./install.mjs";
 
 process.umask(0o077);
 function main() {
@@ -17,7 +18,7 @@ function main() {
     },
   });
   const [cmd] = positionals;
-  if (positionals.length !== 1 || !["install", "rollback", "verify", "upstream"].includes(cmd))
+  if (positionals.length !== 1 || !["install", "rollback", "verify", "upstream", "panel"].includes(cmd))
     throw Error("Expected install, rollback, verify or upstream");
   if (cmd !== "install" && (values["dry-run"] || values.replace))
     throw Error("Install flags only apply to install");
@@ -35,7 +36,16 @@ function main() {
   const install = () => {
     const temp = mkdtempSync(join(dry ? tmpdir() : agent, ".extensions-build-"));
     try {
+      if (cmd === "panel") {
+        verify(agent);
+        stageManager(temp, agent);
+        const before = digest(join(agent, manager)),
+          after = digest(join(temp, manager));
+        if (before !== after) activate(agent, temp, [{ name: manager, before, after }]);
+        return console.log("Panel manager ready.");
+      }
       const stage = prepare(temp);
+      stageManager(stage);
       verify(stage);
       const changes = plan(agent, stage);
       for (const { name, before } of changes) console.log(before ? "Replace" : "Add", name);

@@ -45,7 +45,7 @@ export function checkHost() {
   if (actual !== pins.pi) throw Error("Expected Pi " + pins.pi + ", got " + actual);
 }
 
-export function prepare(temp) {
+export function prepare(temp, only, release = pins, base = root) {
   const stage = join(temp, "profile");
   mkdirSync(stage);
   const copy = (from, to) => {
@@ -53,10 +53,11 @@ export function prepare(temp) {
     mkdirSync(dirname(dst), { recursive: true });
     cpSync(from, dst, { recursive: true });
   };
-  for (const [name, item] of Object.entries(pins.github)) {
+  for (const [name, item] of Object.entries(release.github)) {
+    if (only && only !== name) continue;
     console.log("Preparing", name, item.ref.slice(0, 8));
     const dir = join(temp, name);
-    checkout(dir, item);
+    checkout(dir, item, item.ref, base);
     if (name === "pi-skin") {
       run(dir, "bash", ["scripts/deploy.sh", "--install", "--agent-dir", stage], {
         timeout: 480000,
@@ -73,8 +74,11 @@ export function prepare(temp) {
         copy(join(dir, file), "extensions/" + name + "/" + file);
     } else throw Error("Unknown source " + name);
   }
-  lookup(join(stage, "local/pi-web-lookup"));
-  for (const [name, path] of Object.entries(pins.extensions)) copy(join(root, path), "extensions/" + name);
+  if (!only || only === "pi-web-lookup")
+    lookup(join(stage, "local/pi-web-lookup"), release.lookup.version, release.lookup, base);
+  for (const [name, path] of Object.entries(pins.extensions))
+    if (!only || only === name) copy(join(base, path), "extensions/" + name);
+  if (only) return stage;
   const npm = join(stage, "npm");
   mkdirSync(npm);
   writeJson(join(npm, "package.json"), { name: "pi-extensions", private: true, dependencies: pins.npm });
@@ -114,6 +118,11 @@ export function verify(agent) {
   }
   if (readFileSync(join(agent, "local/pi-skin/.revision"), "utf8").trim() !== pins.github["pi-skin"].ref)
     throw Error("Pi Skin revision mismatch");
+  probe(agent);
+}
+
+export function probe(agent, override) {
+  const from = (name) => join(override?.path === name ? override.stage : agent, name);
   const files = [
     "extensions/ask-user-question.ts",
     "extensions/pi-observational-memory/src/index.ts",
@@ -140,7 +149,7 @@ export function verify(agent) {
       "extensions/pi-observational-memory",
       ...files.filter((n) => n.endsWith(".ts") && !n.includes("/src/")),
     ])
-      symlinkSync(join(agent, item), join(isolated, item));
+      symlinkSync(from(item), join(isolated, item));
     writeJson(join(isolated, "settings.json"), settings({}));
     const stdout = run(
       home,

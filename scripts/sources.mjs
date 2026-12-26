@@ -23,9 +23,9 @@ const git = (cwd, ...args) =>
   run(cwd, "git", args, {
     env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_CEILING_DIRECTORIES: dirname(cwd) },
   });
-export function patch(dir, item) {
+export function patch(dir, item, base = root) {
   if (!item.patch) return;
-  const file = join(root, "patches", item.patch);
+  const file = join(base, "patches", item.patch);
   if (item.patch.endsWith(".patch")) {
     git(dir, "apply", "--check", file);
     git(dir, "apply", file);
@@ -43,18 +43,17 @@ export function patch(dir, item) {
   writeFileSync(src, lines.join(""));
 }
 
-export function checkout(dir, item, ref = item.ref) {
+export function checkout(dir, item, ref = item.ref, base = root) {
   if (!/^[a-f0-9]{40}$/.test(ref)) throw Error("Expected a full commit ID");
   mkdirSync(dir, { recursive: true });
   git(dir, "init", "-q");
   git(dir, "fetch", "--quiet", "--depth=1", url(item), ref);
   git(dir, "checkout", "--quiet", "--detach", ref);
   if (git(dir, "rev-parse", "HEAD") !== ref) throw Error("Unexpected revision");
-  patch(dir, item);
+  patch(dir, item, base);
 }
 
-export function lookup(dir, version = pins.lookup.version) {
-  const item = pins.lookup;
+export function lookup(dir, version = pins.lookup.version, item = pins.lookup, base = root) {
   mkdirSync(dir, { recursive: true });
   const archive = join(
     dir,
@@ -72,10 +71,14 @@ export function lookup(dir, version = pins.lookup.version) {
   ]);
   rmSync(archive);
   if (json(join(dir, "package.json")).version !== version) throw Error("Lookup version mismatch");
-  patch(dir, item);
+  patch(dir, item, base);
 }
 
 // Never run new upstream code during a check. Apply patches to disposable sources only.
+export const latestGit = (temp, item) =>
+  git(temp, "ls-remote", "--exit-code", url(item), "HEAD").split(/\s+/)[0];
+export const latestNpm = (temp, name) =>
+  run(temp, "npm", ["view", name, "version", "--prefer-online", "--fetch-retries=1"]);
 export function upstream() {
   const temp = mkdtempSync(join(tmpdir(), "pi-upstream-"));
   let failed = false;
@@ -99,19 +102,17 @@ export function upstream() {
       check(
         name,
         item.ref,
-        () => git(temp, "ls-remote", "--exit-code", url(item), "HEAD").split(/\s+/)[0],
+        () => latestGit(temp, item),
         item.patch ? (ref) => checkout(join(temp, name), item, ref) : undefined,
       );
-    const npmVersion = (name) =>
-      run(temp, "npm", ["view", name, "version", "--prefer-online", "--fetch-retries=1"]);
     check(
       pins.lookup.name,
       pins.lookup.version,
-      () => npmVersion(pins.lookup.name),
+      () => latestNpm(temp, pins.lookup.name),
       (v) => lookup(join(temp, "lookup"), v),
     );
     for (const [name, version] of Object.entries({ ...pins.npm, "@earendil-works/pi-coding-agent": pins.pi }))
-      check(name, version, () => npmVersion(name));
+      check(name, version, () => latestNpm(temp, name));
     if (failed) process.exitCode = 1;
   } finally {
     rmSync(temp, { recursive: true, force: true });

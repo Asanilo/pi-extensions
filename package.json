@@ -5,6 +5,7 @@
   "engines": { "node": ">=22.19" },
   "scripts": {
     "install:extensions": "node scripts/manage.mjs install",
+    "panel:setup": "node scripts/manage.mjs panel",
     "upstream": "node scripts/manage.mjs upstream",
     "verify": "node scripts/manage.mjs verify",
     "rollback": "node scripts/manage.mjs rollback",

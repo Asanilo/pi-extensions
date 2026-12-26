@@ -14,7 +14,7 @@ import { pins, hash, json } from "./sources.mjs";
 import { settings, writeJson, verify } from "./profile.mjs";
 
 const stat = (p) => lstatSync(p, { throwIfNoEntry: false });
-function digest(path) {
+export function digest(path) {
   const st = stat(path);
   if (!st) return null;
   if (st.isSymbolicLink()) return hash("link:" + readlinkSync(path));
@@ -36,9 +36,11 @@ function guard(agent) {
   }
 }
 const config = ["settings.json", "open-tui.json", "pi-skin.json", "local/.pi-skin-install.json"];
+export const manager = "local/.pi-extensions/manager";
 const paths = new Set([
   ...config,
   "npm",
+  manager,
   "local/pi-skin",
   "local/pi-exa-lite",
   "local/pi-web-lookup",
@@ -72,7 +74,9 @@ export function plan(agent, stage) {
         );
     }
   } else add("npm");
-  for (const name of paths) if (name !== "npm" && !config.includes(name)) add(name);
+  for (const name of paths)
+    if (name !== "npm" && !config.includes(name) && (name !== manager || stat(join(stage, manager))))
+      add(name);
   for (const name of ["open-tui.json", "pi-skin.json"]) if (!stat(join(agent, name))) add(name);
   const file = join(agent, "settings.json");
   const current = stat(file) ? json(file) : {};
@@ -105,7 +109,7 @@ function store(agent) {
 function restore(agent, dir, changes) {
   // Preflight the entire batch before moving any live path.
   for (const { name, before, after } of changes) {
-    if (!paths.has(name)) throw Error("Unexpected receipt path");
+    if (!paths.has(name) && name !== manager + "/inventory.json") throw Error("Unexpected receipt path");
     const current = digest(join(agent, name));
     const original = digest(join(dir, "before", name));
     if (current === before) continue;

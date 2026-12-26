@@ -1,4 +1,5 @@
 import test from "node:test";
+import { assess, stageManager, installOne } from "../scripts/panel.mjs";
 import assert from "node:assert/strict";
 import {
   mkdtempSync,
@@ -131,4 +132,19 @@ test("lost patch is detected without executing the modified extension", async (t
   const { stage } = fixture(t);
   const { verifyFiles } = await import("../scripts/profile.mjs");
   assert.throws(() => verifyFiles(stage), /Extension drift: extensions\/ask-user-question.ts/);
+});
+
+test("panel uses installed path identities and blocks local edits and unknown update targets", (t) => {
+  const { stage } = fixture(t);
+  stageManager(stage);
+  const items = json(join(stage, "local/.pi-extensions/manager/inventory.json"));
+  const key = "ask-user-question";
+  const current = items[key];
+  assert.equal(current.kind, "Patched");
+  assert.equal(current.path, "extensions/ask-user-question.ts");
+  assert.equal(assess(stage, current, current), "current");
+  assert.equal(assess(stage, current, { ...current, ref: "new" }), "ready");
+  writeFileSync(join(stage, current.path), "local change");
+  assert.equal(assess(stage, current, { ...current, ref: "new" }), "modified");
+  assert.throws(() => installOne(stage, stage, pins, stage, "unknown.ts"), /Unknown managed/);
 });

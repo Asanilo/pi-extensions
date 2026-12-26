@@ -21,6 +21,12 @@ npm run install:extensions
 | 验证已安装的扩展 | `npm run verify` |
 | 回滚最近一次有变更的安装 | `npm run rollback` |
 
+## 在 Pi 里管理扩展
+
+在首页打开 **Extensions → Packages**。列表包含已配置的包和已加载的独立扩展，Pi Skin 套件合并为一行。用滚轮或上下键浏览，按 Enter 检查，选中 ↑ 项按 U 更新。带 ! 的条目选中后显示原因。
+
+新安装自带管理器。已通过本仓安装并对齐版本的实例可用 `npm run panel:setup` 补装或刷新。[检查范围与回滚](docs/migration.md#从首页更新单个扩展)
+
 ## 只试 Exa Lite
 
 ```sh
