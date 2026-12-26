@@ -1,0 +1,13 @@
+{
+  "name": "pi-extensions",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19" },
+  "scripts": {
+    "install:extensions": "node scripts/manage.mjs install",
+    "upstream": "node scripts/manage.mjs upstream",
+    "verify": "node scripts/manage.mjs verify",
+    "rollback": "node scripts/manage.mjs rollback",
+    "test": "node --test --test-isolation=none tests/*.test.mjs pi-tool-feedback/tests/*.test.mjs"
+  }
+}

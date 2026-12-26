@@ -1,14 +1,30 @@
 # Pi Extensions
 
-给 [Pi](https://pi.dev/) 用的一组小扩展。这里维护独立工具的源码，界面整套放在 [pi-skin](https://github.com/Asanilo/pi-skin)。第三方扩展只列来源和使用差异。
+[Pi](https://pi.dev/) 的个人扩展合集。界面由 [pi-skin](https://github.com/Asanilo/pi-skin) 提供，联网由 [pi-exa-lite](https://github.com/Asanilo/pi-exa-lite) 和 Lookup 配合。本仓维护单文件扩展、兼容补丁和安装工具。
 
-Linux · Pi 1.12.0 · Node.js 26
+## 换机器
 
-## 先试搜索
+已验证 Linux、Pi 1.12.0、Node.js 26，需要 npm、Git、Bash、GNU tar、coreutils 和 flock。先安装 Pi，再在新环境运行以下命令。
 
 ```sh
 git clone https://github.com/Asanilo/pi-extensions.git
 cd pi-extensions
+npm run install:extensions
+```
+
+默认安装到 `PI_CODING_AGENT_DIR` 或 `~/.pi/agent`，从固定版本构建并检查，验证通过后重启 Pi。会安装下方所有扩展，包括有网络访问能力的额度面板。不会迁移账号、模型密钥或会话。已有配置先看 [迁移、冲突和回滚指南](docs/migration.md)。
+
+| 操作 | 命令 |
+| --- | --- |
+| 预演安装，不修改目标配置 | `npm run install:extensions -- --dry-run` |
+| 查上游并试打补丁 | `npm run upstream` |
+| 验证已安装的扩展 | `npm run verify` |
+| 回滚最近一次有变更的安装 | `npm run rollback` |
+
+## 只试 Exa Lite
+
+```sh
+git clone https://github.com/Asanilo/pi-exa-lite.git
 pi -e ./pi-exa-lite
 ```
 
@@ -20,7 +36,7 @@ pi -e ./pi-exa-lite
 | 精读某个问题 | `web_fetch_exa` | 公开网址和可选问题发给 Exa |
 | 直接读原文 | `web_fetch` | 由独立的 [Lookup](https://github.com/pringled/pi-extensions/tree/main/packages/pi-web-lookup) 请求目标站点 |
 
-[Exa Lite 的调用方式、限制和测试](pi-exa-lite/README.md) · 不需要常驻 MCP 连接。Exa 不可用时仍可用 Lookup 读取已知网址，模型需要主动调用它。
+[Exa Lite 的调用方式、限制和测试](https://github.com/Asanilo/pi-exa-lite#readme) · 不需要常驻 MCP 连接。Exa 不可用时仍可用 Lookup 读取已知网址，模型需要主动调用它。
 
 ## 按需加载
 
@@ -34,7 +50,7 @@ pi -e ./pi-exa-lite
 | [extensions/deepseek-instructions.ts](extensions/deepseek-instructions.ts) | 仅对 DeepSeek 加载用户自备的 `~/.pi/agent/deepseek-instructions.md`。文件内容会进入模型上下文。 |
 | [extensions/quota-cn.ts](extensions/quota-cn.ts) | 用 `/quota` 和底栏查看额度。会访问本机额度服务，并按配置使用本地凭据向 MiniMax 和 DeepSeek 官方接口查询余额。启用前检查服务地址和凭据来源。 |
 
-## 配套项目
+## 配套项目与补丁\n\n[固定版本](upstream.json) · [本地改动](patches) · [升级流程](docs/migration.md#检查与升级)
 
 | 项目 | 用途和本地差异 |
 | --- | --- |
@@ -44,12 +60,12 @@ pi -e ./pi-exa-lite
 | [pi-checkpoints](https://github.com/pringled/pi-extensions/tree/main/packages/pi-checkpoints) | 工作区检查点。 |
 | [pi-subagent](https://github.com/eggmasonvalue/pi-subagent) | 子代理任务。 |
 | [ask-user-question](https://github.com/amosblomqvist/pi-config/blob/f82da563ab05d66729492d64c7ed4e96db3663f3/extensions/ask-user-question.ts) | 本地版调整导入、提问提示和串行调用，在无界面模式直接返回不可用。 |
-| [pi-observational-memory](https://github.com/amosblomqvist/pi-observational-memory) | 可选会话记忆。默认关闭，本地版调整默认模型并忽略生成的记忆文件。 |
+| [pi-observational-memory](https://github.com/amosblomqvist/pi-observational-memory) | 可选会话记忆。默认关闭，补丁忽略生成的记忆文件，模型通过本机设置指定。 |
 
 ## 离线测试
 
 ```sh
-node --test --test-isolation=none pi-exa-lite/test/*.js pi-tool-feedback/tests/*.test.mjs
+npm test
 ```
 
-测试使用模拟响应，无需模型或 Exa 账号。安装时按需选择，不会自动装上表中的第三方项目。
+覆盖安装、冲突、恢复和工具反馈，无需模型或 Exa 账号。Exa Lite 自带的离线测试在安装时单独运行。

@@ -1,0 +1,30 @@
+--- a/extensions/web-lookup.ts
++++ b/extensions/web-lookup.ts
+@@ -76,8 +76,4 @@
+ };
+ 
+-const NO_SEARCH = "There is no web search. When you know the site but not the page, fetch its /llms.txt (an index of its docs pages) or /sitemap.xml first, then the page you need.";
+-// With a search extension such as pi-web-access as well, search stays for what fetching can't find
+-const WITH_SEARCH = "Fetch pages on sites you know directly instead of searching: when you know the site but not the page, fetch its /llms.txt (an index of its docs pages) or /sitemap.xml first, then the page you need. Use web_search only for open-ended questions, or when fetching doesn't find it.";
+-
+ export default function (pi: ExtensionAPI) {
+ 	pi.registerTool({
+@@ -88,5 +84,7 @@
+ 		promptSnippet: "Fetch a URL and read it as markdown",
+ 		promptGuidelines: [
+-			NO_SEARCH,
++			// Pi advertises search tools as they connect. A startup snapshot can go stale mid-turn.
++			"Use web_fetch immediately for known public URLs, even while search is connecting. For a known site, try /llms.txt or /sitemap.xml to find the right page.",
++			"For open-ended discovery, use a search tool when available. If search is still connecting or fails, use known sources or public indexes without waiting. If these are insufficient, say what you could not verify.",
+ 			"For papers and facts, fetch a search API that needs no key, such as api.crossref.org/works?query=..., export.arxiv.org/api/query?search_query=... or en.wikipedia.org/w/api.php?action=query&list=search&srsearch=...&format=json.",
+ 			"Search engines' results pages (Google, DuckDuckGo, Brave, Ecosia, Yahoo) are blocked, so don't fetch them.",
+@@ -127,9 +125,3 @@
+ 		},
+ 	});
+-
+-	pi.on("before_agent_start", async (event) => {
+-		const guidelines = event.systemPromptOptions.toolGuidelines;
+-		// Registered is enough: pi-web-access keeps web_search off until Pi asks for it with web_enable
+-		if (guidelines.web_fetch && pi.getAllTools().some((tool) => tool.name === "web_search")) guidelines.web_fetch = guidelines.web_fetch.map((line) => (line === NO_SEARCH ? WITH_SEARCH : line));
+-	});
+ }

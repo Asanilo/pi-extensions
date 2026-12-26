@@ -3,7 +3,6 @@
 !/.gitignore
 !/README.md
 !/extensions/
-!/pi-exa-lite/
 !/pi-tool-feedback/
 /pi-tool-feedback/*
 !/pi-tool-feedback/index.ts
@@ -17,3 +16,11 @@
 **/.env*
 **/*.log
 **/.pi/
+!/package.json
+!/upstream.json
+!/docs/
+!/patches/
+!/scripts/
+!/tests/
+
+!/.gitattributes

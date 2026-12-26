@@ -1,0 +1,40 @@
+--- a/src/memory/session.ts
++++ b/src/memory/session.ts
+@@ -13,7 +13,7 @@
+  * disturb it. The transient `.runs/` IPC directory is excluded.
+  */
+-import { cpSync, existsSync, readFileSync, renameSync, rmSync } from "node:fs";
+-import { basename, sep } from "node:path";
+-import { sessionMemoryRoot } from "./paths.js";
++import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
++import { basename, join, sep } from "node:path";
++import { memoryBaseDir, sessionMemoryRoot } from "./paths.js";
+ 
+ type SessionCtx = {
+@@ -56,4 +56,20 @@
+ 
+ /**
++ * Local fork: keep `.memory/` out of Git automatically. A `.gitignore` with `*` inside
++ * `.memory/` hides the whole directory (including itself) without touching project/global
++ * ignore configuration. Only called when the session gate is enabled.
++ */
++function ensureMemoryIgnored(cwd: string): void {
++	try {
++		const base = memoryBaseDir(cwd);
++		mkdirSync(base, { recursive: true });
++		const gitignore = join(base, ".gitignore");
++		if (!existsSync(gitignore)) writeFileSync(gitignore, "*\n", "utf-8");
++	} catch {
++		/* best-effort; never block memory setup on ignore-file creation */
++	}
++}
++
++/**
+  * Resolve this session's `.memory/<sessionId>/` root, seeding it from the parent session on
+  * first touch (fork/clone/new-with-parent). Idempotent: once the dir exists it is returned
+@@ -62,4 +78,5 @@
+  */
+ export function ensureSessionMemory(ctx: SessionCtx): string {
++	ensureMemoryIgnored(ctx.cwd);
+ 	const sessionId = ctx.sessionManager.getSessionId();
+ 	const root = sessionMemoryRoot(ctx.cwd, sessionId);

@@ -1,0 +1,119 @@
+[
+  {
+    "line": 1,
+    "count": 1,
+    "sha256": "70cab8d2fa87d6196a6edeff8af9f9f401befb9117d13cf42eef07cccb1c665a",
+    "replacement": [
+      "import type { ExtensionAPI } from \"@earendil-works/pi-coding-agent\";\n"
+    ]
+  },
+  {
+    "line": 10,
+    "count": 2,
+    "sha256": "b45f00b0723d35e2c642a5bca3320e5183990962937d60a2ee61522a951d8936",
+    "replacement": [
+      "} from \"@earendil-works/pi-tui\";\n",
+      "import { Type } from \"typebox\";\n"
+    ]
+  },
+  {
+    "line": 60,
+    "count": 2,
+    "sha256": "fcd592672502971f1b30a6409c000fdfbd9b264bec2a80b6bb7b05f5fa8d77d7",
+    "replacement": [
+      "\t\tdescription: \"Display label; put a recommended option first and append '(Recommended)'.\",\n"
+    ]
+  },
+  {
+    "line": 65,
+    "count": 1,
+    "sha256": "86e9a24b318a2a273e5d1f2c0df82c498361c3a84cc0d6c2614a937fadef6a09",
+    "replacement": [
+      "\t\t\tdescription: \"Optional value returned instead of the label.\",\n"
+    ]
+  },
+  {
+    "line": 68,
+    "count": 1,
+    "sha256": "ba7ce9ffcc95b106d011a5efdf058e488099771500716aee23775ac26cf609eb",
+    "replacement": [
+      "\tdescription: Type.Optional(Type.String({ description: \"Optional detail shown below the option.\" })),\n"
+    ]
+  },
+  {
+    "line": 73,
+    "count": 1,
+    "sha256": "a7da65b8b8e222a2d6ee081eeee109628f3d1aaf9245f486848dfdcbdb883d48",
+    "replacement": [
+      "\t\tdescription: \"Single focused question.\",\n"
+    ]
+  },
+  {
+    "line": 77,
+    "count": 1,
+    "sha256": "ddc8f2c8cd67ea59e403996f899d22ef13df3de52bd0de91923e402b64ef42ca",
+    "replacement": [
+      "\t\t\tdescription: \"Optional context shown under the question.\",\n"
+    ]
+  },
+  {
+    "line": 83,
+    "count": 1,
+    "sha256": "1139db638503978e6c30b18bfb4cac011515ab54477ecbdc1fadc7033dd3f588",
+    "replacement": [
+      "\t\t\t\t\"Choices; omit or pass empty for free text. Users can always choose Other to type a custom answer.\",\n"
+    ]
+  },
+  {
+    "line": 88,
+    "count": 1,
+    "sha256": "274ca5c4f9cb31c69a3968cc717b09ce8d17796f1dd7865f1825df5616a3b833",
+    "replacement": [
+      "\t\t\tdescription: \"Allow multiple selections.\",\n"
+    ]
+  },
+  {
+    "line": 573,
+    "count": 1,
+    "sha256": "5372edc799d571efd39e77c3ee35da82c0932dd3d7b65c76b8882d05639c123a",
+    "replacement": [
+      "\t\t\t\"Ask one focused question and wait for the answer (single-select, multi-select, or free text). Use only for substantive ambiguity, high-impact architecture decisions, acceptance criteria, or irreversible actions and important preferences.\",\n"
+    ]
+  },
+  {
+    "line": 575,
+    "count": 1,
+    "sha256": "4791183ebd3d46978776bfdd3425e9fd5cd8bc95a034a278eeb4a33713d69e81",
+    "replacement": [
+      "\t\t\t\"Use ask_user_question only for substantive ambiguity, high-impact architecture decisions, acceptance criteria, or irreversible actions and important preferences; decide routine details autonomously.\",\n"
+    ]
+  },
+  {
+    "line": 577,
+    "count": 7,
+    "sha256": "d07c6c175b65077a9e0c7d4372fb3292ef694bc88feb6db2916b2f5db5c2a457",
+    "replacement": [
+      "\t\t\t\"Use ask_user_question only for substantive ambiguity, architecture choices with clear long-term impact, acceptance criteria, or irreversible actions and important preferences; decide ordinary implementation details autonomously.\",\n",
+      "\t\t\t\"Ask one question per call; use separate calls for unrelated questions. When options are given, users can choose Other for custom input.\",\n",
+      "\t\t\t\"Set multiSelect: true only when multiple answers are valid; put a recommended option first with (Recommended).\",\n"
+    ]
+  },
+  {
+    "line": 585,
+    "count": 1,
+    "sha256": "4607e6f84f5bf038685c235a13d3fe4f7d63c711b22afaa5bfe7429e1bd49bae",
+    "replacement": [
+      "\t\tparameters: AskUserQuestionParams,\n",
+      "\t\texecutionMode: \"sequential\",\n"
+    ]
+  },
+  {
+    "line": 596,
+    "count": 2,
+    "sha256": "22ed3370d565e4a3902b43a27599959a7ececdc3ef3e277aa4784b52d26c4fe1",
+    "replacement": [
+      "\t\t\tif (!ctx.hasUI || ctx.mode !== \"tui\") {\n",
+      "\t\t\t\treturn unavailableResult(params.question, mode, \"ask_user_question requires interactive TUI mode\", context);\n"
+    ]
+  }
+]

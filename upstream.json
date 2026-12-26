@@ -1,0 +1,49 @@
+{
+  "pi": "1.12.0",
+  "github": {
+    "pi-exa-lite": {
+      "repo": "Asanilo/pi-exa-lite",
+      "ref": "167ce123dbd4bc6062ae6a860a28af554609b919"
+    },
+    "pi-skin": {
+      "repo": "Asanilo/pi-skin",
+      "ref": "8facbd57bdcd57f46f709deb045336ff1c0aba5f"
+    },
+    "ask-user-question": {
+      "repo": "amosblomqvist/pi-config",
+      "ref": "f82da563ab05d66729492d64c7ed4e96db3663f3",
+      "patch": "ask-user-question.json",
+      "file": "extensions/ask-user-question.ts"
+    },
+    "pi-observational-memory": {
+      "repo": "amosblomqvist/pi-observational-memory",
+      "ref": "78a1efcfdd46332253fb289724f05b26dfc7769e",
+      "patch": "pi-observational-memory.patch"
+    }
+  },
+  "lookup": {
+    "name": "pi-web-lookup",
+    "version": "0.1.1",
+    "patch": "pi-web-lookup.patch",
+    "sha256": "d05b5020f2498f6936bca7cef5dc109c48e695f7023a638d23f15f5672611a25"
+  },
+  "npm": {
+    "pi-background": "0.4.19",
+    "pi-checkpoints": "0.1.1",
+    "@eggmasonvalue/pi-subagent": "3.1.2"
+  },
+  "extensions": {
+    "pi-tool-feedback.ts": "pi-tool-feedback/index.ts",
+    "pi-background-prompt.ts": "pi-tool-feedback/background-prompt.ts",
+    "deepseek-instructions.ts": "extensions/deepseek-instructions.ts",
+    "herdr-noctalia.ts": "extensions/herdr-noctalia.ts",
+    "quota-cn.ts": "extensions/quota-cn.ts"
+  },
+  "verifiedFiles": {
+    "extensions/ask-user-question.ts": "25e9823af8a46f7f2dc6cdbe6fd621c527e1fed6760dbb6ef37c130f5509dc87",
+    "extensions/pi-observational-memory/src/memory/session.ts": "6b56ef113bd8077b66033316a7cfcd1f10fb6e318d72f1bddef217cc3b672a3d",
+    "local/pi-web-lookup/extensions/web-lookup.ts": "e1a22928a1655fa78edd2024e1ffb6ee7dfda1ff4556e85d3d40537dc1c0180b",
+    "local/pi-exa-lite/exa.js": "ab46b5a1870aadcf258434fa069ee2468b12c44299e7bba0dd3f003babc80e03",
+    "local/pi-exa-lite/index.ts": "47c6b09834aa9b1a221c68b8b2159c868728311cc32200236ad7c7c4bd6054b8"
+  }
+}
