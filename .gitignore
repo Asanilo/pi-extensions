@@ -1,0 +1,19 @@
+# This checkout can sit alongside local work, profiles and separate Git repositories.
+/*
+!/.gitignore
+!/README.md
+!/extensions/
+!/pi-exa-lite/
+!/pi-tool-feedback/
+/pi-tool-feedback/*
+!/pi-tool-feedback/index.ts
+!/pi-tool-feedback/background-prompt.ts
+!/pi-tool-feedback/tests/
+/pi-tool-feedback/tests/*
+!/pi-tool-feedback/tests/feedback.test.mjs
+!/pi-tool-feedback/tests/background-prompt.test.mjs
+**/node_modules/
+**/out/
+**/.env*
+**/*.log
+**/.pi/
