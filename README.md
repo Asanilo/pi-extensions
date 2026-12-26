@@ -50,7 +50,9 @@ pi -e ./pi-exa-lite
 | [extensions/deepseek-instructions.ts](extensions/deepseek-instructions.ts) | 仅对 DeepSeek 加载用户自备的 `~/.pi/agent/deepseek-instructions.md`。文件内容会进入模型上下文。 |
 | [extensions/quota-cn.ts](extensions/quota-cn.ts) | 用 `/quota` 和底栏查看额度。会访问本机额度服务，并按配置使用本地凭据向 MiniMax 和 DeepSeek 官方接口查询余额。启用前检查服务地址和凭据来源。 |
 
-## 配套项目与补丁\n\n[固定版本](upstream.json) · [本地改动](patches) · [升级流程](docs/migration.md#检查与升级)
+## 配套项目与补丁
+
+[固定版本](upstream.json) · [本地改动](patches) · [升级流程](docs/migration.md#检查与升级)
 
 | 项目 | 用途和本地差异 |
 | --- | --- |
